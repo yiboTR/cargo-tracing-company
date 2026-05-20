@@ -1,0 +1,65 @@
+@model CargoTracing.ViewModels.UserDashboardViewModel
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@section SidebarNav {
+  <div class="sidebar-section-title">Menu</div>
+  <a href="/UserDashboard/Index" class="sidebar-nav-item active"><i class="fas fa-home"></i><span>Dashboard</span></a>
+  <a href="/UserDashboard/MyShipments" class="sidebar-nav-item"><i class="fas fa-box"></i><span>My Shipments</span></a>
+  <a href="/UserDashboard/NewShipment" class="sidebar-nav-item"><i class="fas fa-plus-circle"></i><span>New Shipment</span></a>
+  <div class="sidebar-section-title">Tools</div>
+  <a href="/Home/Track" class="sidebar-nav-item"><i class="fas fa-search-location"></i><span>Track Package</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title">Welcome, <span>@Model.UserName</span></h1>
+  <a href="/UserDashboard/NewShipment" class="btn btn-primary" id="newShipmentBtn"><i class="fas fa-plus"></i> New Shipment</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fas fa-box"></i></div>
+    <div class="stat-info"><div class="value">@Model.TotalShipments</div><div class="label">Total Shipments</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+    <div class="stat-info"><div class="value">@Model.PendingShipments</div><div class="label">Pending</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+    <div class="stat-info"><div class="value">@Model.DeliveredShipments</div><div class="label">Delivered</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fas fa-history" style="color:var(--dark-yellow);margin-right:.5rem;"></i>Recent Shipments</h3>
+    <a href="/UserDashboard/MyShipments" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Tracking #</th><th>Receiver</th><th>Route</th><th>Company</th><th>Status</th><th>Price</th><th>Date</th><th></th></tr></thead>
+      <tbody>
+        @foreach (var s in Model.RecentShipments)
+        {
+          <tr>
+            <td><a href="/UserDashboard/ShipmentDetail/@s.Id" style="color:var(--dark-yellow);font-weight:700;">@s.TrackingNumber</a></td>
+            <td>@s.ReceiverName</td>
+            <td style="font-size:.82rem;color:var(--gray-light);">@s.OriginCity → @s.DestinationCity</td>
+            <td style="font-size:.85rem;">@s.CompanyName</td>
+            <td>
+              @{ var sc = s.Status.ToString() switch { "Delivered"=>"badge-delivered","InTransit"=>"badge-transit","Pending"=>"badge-pending","Failed"=>"badge-failed",_=>"badge-transit" }; }
+              <span class="badge @sc">@s.Status</span>
+            </td>
+            <td style="color:var(--dark-yellow);font-weight:600;">$@s.Price.ToString("N2")</td>
+            <td style="font-size:.82rem;color:var(--gray-light);">@s.CreatedAt.ToString("MMM dd")</td>
+            <td><a href="/UserDashboard/ShipmentDetail/@s.Id" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i></a></td>
+          </tr>
+        }
+        @if (!Model.RecentShipments.Any())
+        {
+          <tr><td colspan="8" style="text-align:center;color:var(--gray-light);padding:2rem;">No shipments yet. <a href="/UserDashboard/NewShipment" style="color:var(--dark-yellow);">Create your first one!</a></td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

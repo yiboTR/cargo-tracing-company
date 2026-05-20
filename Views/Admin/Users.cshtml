@@ -1,0 +1,79 @@
+@model List<CargoTracing.ViewModels.UserListViewModel>
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@section SidebarNav {
+  <div class="sidebar-section-title">Main</div>
+  <a href="/Admin/Index" class="sidebar-nav-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+  <div class="sidebar-section-title">Management</div>
+  <a href="/Admin/Users" class="sidebar-nav-item active"><i class="fas fa-users"></i><span>Users</span></a>
+  <a href="/Admin/Companies" class="sidebar-nav-item"><i class="fas fa-building"></i><span>Companies</span></a>
+  <a href="/Admin/Shipments" class="sidebar-nav-item"><i class="fas fa-box"></i><span>Shipments</span></a>
+  <a href="/Admin/Routes" class="sidebar-nav-item"><i class="fas fa-route"></i><span>Routes</span></a>
+  <a href="/Admin/Reports" class="sidebar-nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title">User <span>Management</span></h1>
+  <a href="/Admin/CreateUser" class="btn btn-primary" id="createUserBtn"><i class="fas fa-plus"></i> Add User</a>
+</div>
+
+<div class="filter-bar">
+  <form method="get" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search users..." id="userSearch" />
+    <select name="role" class="form-control" id="userRoleFilter">
+      <option value="">All Roles</option>
+      @{ var selRole = (string?)ViewBag.Role; }
+      <option value="Admin" @(selRole == "Admin" ? "selected" : null)>Admin</option>
+      <option value="User" @(selRole == "User" ? "selected" : null)>User</option>
+      <option value="LogisticCompany" @(selRole == "LogisticCompany" ? "selected" : null)>Logistic Company</option>
+    </select>
+    <button type="submit" class="btn btn-secondary" id="filterUsersBtn"><i class="fas fa-filter"></i> Filter</button>
+    <a href="/Admin/Users" class="btn btn-secondary">Clear</a>
+  </form>
+  <span style="margin-left:auto;font-size:.85rem;color:var(--gray-light);">@ViewBag.TotalCount total</span>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Company</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody>
+        @foreach (var u in Model)
+        {
+          var rc = u.Role.ToString() switch { "Admin" => "badge-admin", "LogisticCompany" => "badge-logistic", _ => "badge-user" };
+          var sc = u.IsActive ? "badge-active" : "badge-inactive";
+          <tr>
+            <td>
+              <div style="font-weight:600;">@u.FullName</div>
+              <div style="font-size:.8rem;color:var(--gray-light);">@@@u.Username</div>
+            </td>
+            <td style="color:var(--gray-light);">@u.Email</td>
+            <td><span class="badge @rc">@u.Role</span></td>
+            <td style="color:var(--gray-light);font-size:.85rem;">@(u.CompanyName ?? "—")</td>
+            <td><span class="badge @sc">@(u.IsActive ? "Active" : "Inactive")</span></td>
+            <td style="color:var(--gray-light);font-size:.82rem;">@u.CreatedAt.ToString("MMM dd, yyyy")</td>
+            <td>
+              <div style="display:flex;gap:.5rem;">
+                <a href="/Admin/EditUser/@u.Id" class="btn btn-secondary btn-sm" id="editUser@(u.Id)"><i class="fas fa-edit"></i></a>
+                <form method="post" action="/Admin/DeleteUser/@u.Id" onsubmit="return confirm('Delete this user?')">
+                  @Html.AntiForgeryToken()
+                  <button type="submit" class="btn btn-danger btn-sm" id="deleteUser@(u.Id)"><i class="fas fa-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="7" style="text-align:center;color:var(--gray-light);padding:2rem;">No users found.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="pagination">
+  @{ var totalPagesU = (int)ViewBag.TotalPages; var curPageU = (int)ViewBag.CurrentPage; }
+  @for (int i = 1; i <= totalPagesU; i++)
+  {
+    var activeClass = i == curPageU ? "active" : "";
+    <a href="?page=@i&search=@ViewBag.Search&role=@ViewBag.Role" class="@activeClass">@i</a>
+  }
+</div>

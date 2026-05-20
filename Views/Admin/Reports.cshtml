@@ -1,0 +1,51 @@
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@section SidebarNav {
+  <a href="/Admin/Index" class="sidebar-nav-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+  <a href="/Admin/Users" class="sidebar-nav-item"><i class="fas fa-users"></i><span>Users</span></a>
+  <a href="/Admin/Companies" class="sidebar-nav-item"><i class="fas fa-building"></i><span>Companies</span></a>
+  <a href="/Admin/Shipments" class="sidebar-nav-item"><i class="fas fa-box"></i><span>Shipments</span></a>
+  <a href="/Admin/Routes" class="sidebar-nav-item"><i class="fas fa-route"></i><span>Routes</span></a>
+  <a href="/Admin/Reports" class="sidebar-nav-item active"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title">Analytics & <span>Reports</span></h1>
+</div>
+
+<div class="stats-grid" style="margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="stat-icon yellow"><i class="fas fa-dollar-sign"></i></div>
+    <div class="stat-info"><div class="value">$@(((decimal)ViewData["TotalRevenue"]!).ToString("N0"))</div><div class="label">Total Revenue</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fas fa-box"></i></div>
+    <div class="stat-info"><div class="value">@ViewData["TotalShipments"]</div><div class="label">Total Shipments</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+    <div class="stat-info"><div class="value">@(((double)ViewData["DeliveryRate"]!).ToString("F1"))%</div><div class="label">Delivery Rate</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3><i class="fas fa-calendar-alt" style="color:var(--dark-yellow);margin-right:.5rem;"></i>Monthly Overview</h3></div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Month</th><th>Shipments</th><th>Revenue</th></tr></thead>
+      <tbody>
+        @if (ViewData["MonthlyData"] is IEnumerable<dynamic> data)
+        {
+          foreach (var row in data)
+          {
+            <tr>
+              <td>@(new DateTime((int)row.Year, (int)row.Month, 1).ToString("MMMM yyyy"))</td>
+              <td>@row.Count</td>
+              <td style="color:var(--dark-yellow);font-weight:600;">$@(((decimal)row.Revenue).ToString("N2"))</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

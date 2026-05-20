@@ -1,0 +1,68 @@
+@model List<CargoTracing.ViewModels.ShipmentListViewModel>
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@section SidebarNav {
+  <a href="/UserDashboard/Index" class="sidebar-nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+  <a href="/UserDashboard/MyShipments" class="sidebar-nav-item active"><i class="fas fa-box"></i><span>My Shipments</span></a>
+  <a href="/UserDashboard/NewShipment" class="sidebar-nav-item"><i class="fas fa-plus-circle"></i><span>New Shipment</span></a>
+  <a href="/Home/Track" class="sidebar-nav-item"><i class="fas fa-search-location"></i><span>Track Package</span></a>
+  <a href="/Account/Profile" class="sidebar-nav-item"><i class="fas fa-user-cog"></i><span>My Profile</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title">My <span>Shipments</span></h1>
+  <a href="/UserDashboard/NewShipment" class="btn btn-primary" id="addShipmentBtn"><i class="fas fa-plus"></i> New Shipment</a>
+</div>
+
+<div class="filter-bar">
+  <form method="get" style="display:flex;gap:1rem;flex-wrap:wrap;">
+    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search..." id="myShipSearch" />
+    @{ var selStat = (string?)ViewBag.Status; }
+    <select name="status" class="form-control" id="myShipStatus">
+      <option value="">All Statuses</option>
+      @foreach (var sn in Enum.GetNames(typeof(CargoTracing.Models.ShipmentStatus)))
+      {
+        <option value="@sn" @(selStat == sn ? "selected" : null)>@sn</option>
+      }
+    </select>
+    <button type="submit" class="btn btn-secondary"><i class="fas fa-filter"></i> Filter</button>
+    <a href="/UserDashboard/MyShipments" class="btn btn-secondary">Clear</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Tracking #</th><th>Receiver</th><th>Route</th><th>Carrier</th><th>Status</th><th>Price</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>
+        @foreach (var s in Model)
+        {
+          var sc = s.Status.ToString() switch { "Delivered"=>"badge-delivered","InTransit"=>"badge-transit","Pending"=>"badge-pending","Failed"=>"badge-failed",_=>"badge-transit" };
+          <tr>
+            <td><a href="/UserDashboard/ShipmentDetail/@s.Id" style="color:var(--dark-yellow);font-weight:700;">@s.TrackingNumber</a></td>
+            <td>@s.ReceiverName</td>
+            <td style="font-size:.82rem;color:var(--gray-light);">@s.OriginCity → @s.DestinationCity</td>
+            <td style="font-size:.85rem;">@s.CompanyName</td>
+            <td><span class="badge @sc">@s.Status</span></td>
+            <td style="color:var(--dark-yellow);font-weight:600;">$@s.Price.ToString("N2")</td>
+            <td style="font-size:.82rem;color:var(--gray-light);">@s.CreatedAt.ToString("MMM dd")</td>
+            <td><a href="/UserDashboard/ShipmentDetail/@s.Id" class="btn btn-secondary btn-sm" id="viewShip@(s.Id)"><i class="fas fa-eye"></i> Detail</a></td>
+          </tr>
+        }
+        @if (!Model.Any())
+        {
+          <tr><td colspan="8" style="text-align:center;color:var(--gray-light);padding:2rem;">
+            No shipments found. <a href="/UserDashboard/NewShipment" style="color:var(--dark-yellow);">Create your first one!</a>
+          </td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+@{ var totalPg = (int)ViewBag.TotalPages; var curPg = (int)ViewBag.CurrentPage; }
+<div class="pagination">
+  @for (int i = 1; i <= totalPg; i++)
+  {
+    <a href="?page=@i&search=@ViewBag.Search&status=@ViewBag.Status" class="@(i == curPg ? "active" : "")">@i</a>
+  }
+</div>

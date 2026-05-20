@@ -1,0 +1,105 @@
+@model CargoTracing.ViewModels.ShipmentCreateViewModel
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@section SidebarNav {
+  <a href="/UserDashboard/Index" class="sidebar-nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+  <a href="/UserDashboard/MyShipments" class="sidebar-nav-item"><i class="fas fa-box"></i><span>My Shipments</span></a>
+  <a href="/UserDashboard/NewShipment" class="sidebar-nav-item active"><i class="fas fa-plus-circle"></i><span>New Shipment</span></a>
+  <a href="/Home/Track" class="sidebar-nav-item"><i class="fas fa-search-location"></i><span>Track Package</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title">New <span>Shipment</span></h1>
+  <a href="/UserDashboard/MyShipments" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="card form-page" style="max-width:780px;">
+  <div class="card-body">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <form method="post" asp-action="NewShipment" asp-controller="UserDashboard">
+      @Html.AntiForgeryToken()
+      <div class="form-section-title">Receiver Information</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="ReceiverName" class="form-label"></label>
+          <input asp-for="ReceiverName" class="form-control" id="receiverName" />
+          <span asp-validation-for="ReceiverName" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="ReceiverPhone" class="form-label"></label>
+          <input asp-for="ReceiverPhone" class="form-control" id="receiverPhone" />
+          <span asp-validation-for="ReceiverPhone" class="field-validation-error"></span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="ReceiverCity" class="form-label"></label>
+          <input asp-for="ReceiverCity" class="form-control" id="receiverCity" />
+          <span asp-validation-for="ReceiverCity" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="ReceiverAddress" class="form-label"></label>
+          <input asp-for="ReceiverAddress" class="form-control" id="receiverAddress" />
+          <span asp-validation-for="ReceiverAddress" class="field-validation-error"></span>
+        </div>
+      </div>
+
+      <div class="form-section-title" style="margin-top:1.5rem;">Shipment Route</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="OriginCity" class="form-label"></label>
+          <input asp-for="OriginCity" class="form-control" id="originCity" />
+          <span asp-validation-for="OriginCity" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="DestinationCity" class="form-label"></label>
+          <input asp-for="DestinationCity" class="form-control" id="destCity" />
+          <span asp-validation-for="DestinationCity" class="field-validation-error"></span>
+        </div>
+      </div>
+
+      <div class="form-section-title" style="margin-top:1.5rem;">Package Details</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="Weight" class="form-label"></label>
+          <input asp-for="Weight" class="form-control" type="number" step="0.1" id="pkgWeight" />
+          <span asp-validation-for="Weight" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="Width" class="form-label"></label>
+          <input asp-for="Width" class="form-control" type="number" step="0.1" id="pkgWidth" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="Height" class="form-label"></label>
+          <input asp-for="Height" class="form-control" type="number" step="0.1" id="pkgHeight" />
+        </div>
+        <div class="form-group">
+          <label asp-for="Length" class="form-label"></label>
+          <input asp-for="Length" class="form-control" type="number" step="0.1" id="pkgLength" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3" id="pkgDesc"></textarea>
+      </div>
+
+      <div class="form-section-title" style="margin-top:1.5rem;">Carrier</div>
+      <div class="form-group">
+        <label asp-for="LogisticCompanyId" class="form-label"></label>
+        <select asp-for="LogisticCompanyId" class="form-control" id="carrier">
+          <option value="">-- Select Carrier --</option>
+          @foreach (var c in Model.AvailableCompanies)
+          { <option value="@c.Id">@c.CompanyName — @c.City</option> }
+        </select>
+        <span asp-validation-for="LogisticCompanyId" class="field-validation-error"></span>
+      </div>
+
+      <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+        <button type="submit" class="btn btn-primary" id="submitShipmentBtn"><i class="fas fa-paper-plane"></i> Create Shipment</button>
+        <a href="/UserDashboard/MyShipments" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>

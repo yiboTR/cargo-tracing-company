@@ -1,0 +1,78 @@
+@{ Layout = "~/Views/Shared/_PublicLayout.cshtml"; }
+
+<section class="hero">
+  <div class="hero-badge"><i class="fas fa-bolt"></i> Real-Time Cargo Tracking</div>
+  <h1>Track Your <span>Shipments</span><br/>Anywhere, Anytime</h1>
+  <p>Professional cargo tracking solution connecting senders, receivers, and logistics companies on one powerful platform.</p>
+
+  <div class="hero-track-box">
+    <h3><i class="fas fa-search-location" style="color:var(--dark-yellow);"></i> Quick Track</h3>
+    <form method="get" asp-action="Track" asp-controller="Home" class="track-input-row">
+      <input type="text" name="trackingNumber" placeholder="Enter tracking number (e.g. CT12345678)" class="form-control" id="heroTrackInput" />
+      <button type="submit" class="btn btn-primary" id="heroTrackBtn"><i class="fas fa-search"></i> Track</button>
+    </form>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-value">@ViewData["TotalShipments"]</div>
+      <div class="stat-label">Total Shipments</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">@ViewData["TotalCompanies"]</div>
+      <div class="stat-label">Partner Companies</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">@ViewData["DeliveredShipments"]</div>
+      <div class="stat-label">Delivered</div>
+    </div>
+  </div>
+</section>
+
+<section class="features-section">
+  <div class="section-header">
+    <h2>Why Choose <span>CargoTrace</span>?</h2>
+    <p>Everything you need to manage and track your shipments efficiently</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-map-marker-alt"></i></div>
+      <h3>Real-Time Tracking</h3>
+      <p>Track your shipments live with instant status updates at every checkpoint.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+      <h3>Secure & Reliable</h3>
+      <p>Your shipment data is fully encrypted and protected with enterprise-grade security.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-truck"></i></div>
+      <h3>Multiple Carriers</h3>
+      <p>Work with multiple logistics companies to find the best rates and services.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+      <h3>Analytics & Reports</h3>
+      <p>Get detailed insights and reports on your shipping activity and costs.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-bell"></i></div>
+      <h3>Instant Notifications</h3>
+      <p>Stay informed with real-time status updates at every delivery milestone.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-users"></i></div>
+      <h3>Multi-Role Access</h3>
+      <p>Dedicated portals for admins, users, and logistic companies with tailored features.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding:5rem 2rem;text-align:center;background:var(--black);">
+  <h2 style="font-size:2rem;font-weight:800;margin-bottom:1rem;">Ready to <span style="color:var(--dark-yellow);">Get Started?</span></h2>
+  <p style="color:var(--gray-light);margin-bottom:2rem;">Join thousands of users managing their shipments with CargoTrace</p>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+    <a href="/Account/Register" class="btn btn-primary" id="ctaRegister"><i class="fas fa-rocket"></i> Start Free Today</a>
+    <a href="/Home/Track" class="btn btn-outline" id="ctaTrack"><i class="fas fa-search-location"></i> Track a Shipment</a>
+  </div>
+</section>

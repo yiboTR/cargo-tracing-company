@@ -1,0 +1,67 @@
+@model CargoTracing.ViewModels.CompanyCreateViewModel
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; bool isEdit = ViewBag.CompanyId != null; }
+
+@section SidebarNav {
+  <a href="/Admin/Index" class="sidebar-nav-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+  <a href="/Admin/Users" class="sidebar-nav-item"><i class="fas fa-users"></i><span>Users</span></a>
+  <a href="/Admin/Companies" class="sidebar-nav-item active"><i class="fas fa-building"></i><span>Companies</span></a>
+  <a href="/Admin/Shipments" class="sidebar-nav-item"><i class="fas fa-box"></i><span>Shipments</span></a>
+  <a href="/Admin/Routes" class="sidebar-nav-item"><i class="fas fa-route"></i><span>Routes</span></a>
+  <a href="/Admin/Reports" class="sidebar-nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title">@(isEdit ? "Edit" : "Create") <span>Company</span></h1>
+  <a href="/Admin/Companies" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="card form-page">
+  <div class="card-body">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <form method="post" action="@(isEdit ? "/Admin/EditCompany/"+ViewBag.CompanyId : "/Admin/CreateCompany")">
+      @Html.AntiForgeryToken()
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="CompanyName" class="form-label"></label>
+          <input asp-for="CompanyName" class="form-control" id="companyName" />
+          <span asp-validation-for="CompanyName" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="TaxNumber" class="form-label"></label>
+          <input asp-for="TaxNumber" class="form-control" id="companyTax" />
+          <span asp-validation-for="TaxNumber" class="field-validation-error"></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label asp-for="Address" class="form-label"></label>
+        <input asp-for="Address" class="form-control" id="companyAddress" />
+        <span asp-validation-for="Address" class="field-validation-error"></span>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="City" class="form-label"></label>
+          <input asp-for="City" class="form-control" id="companyCity" />
+          <span asp-validation-for="City" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="Phone" class="form-label"></label>
+          <input asp-for="Phone" class="form-control" id="companyPhone" />
+          <span asp-validation-for="Phone" class="field-validation-error"></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" id="companyEmail" />
+        <span asp-validation-for="Email" class="field-validation-error"></span>
+      </div>
+      <div class="form-group" style="display:flex;align-items:center;gap:.5rem;">
+        <input asp-for="IsActive" type="checkbox" style="width:16px;height:16px;accent-color:var(--dark-yellow);" id="companyActive" />
+        <label asp-for="IsActive" style="cursor:pointer;">Active</label>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+        <button type="submit" class="btn btn-primary" id="saveCompanyBtn"><i class="fas fa-save"></i> @(isEdit ? "Update" : "Create") Company</button>
+        <a href="/Admin/Companies" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>

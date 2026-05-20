@@ -1,0 +1,84 @@
+@model CargoTracing.ViewModels.ShipmentDetailViewModel
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@functions {
+  string StatusClass(CargoTracing.Models.ShipmentStatus s) => s switch {
+    CargoTracing.Models.ShipmentStatus.Delivered => "badge-delivered",
+    CargoTracing.Models.ShipmentStatus.InTransit => "badge-transit",
+    CargoTracing.Models.ShipmentStatus.Pending => "badge-pending",
+    CargoTracing.Models.ShipmentStatus.Failed => "badge-failed",
+    _ => "badge-transit"
+  };
+}
+
+@section SidebarNav {
+  <a href="/UserDashboard/Index" class="sidebar-nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+  <a href="/UserDashboard/MyShipments" class="sidebar-nav-item active"><i class="fas fa-box"></i><span>My Shipments</span></a>
+  <a href="/UserDashboard/NewShipment" class="sidebar-nav-item"><i class="fas fa-plus-circle"></i><span>New Shipment</span></a>
+  <a href="/Home/Track" class="sidebar-nav-item"><i class="fas fa-search-location"></i><span>Track Package</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title">Shipment <span>Detail</span></h1>
+  <a href="/UserDashboard/MyShipments" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div style="background:linear-gradient(135deg,rgba(201,168,76,0.15),rgba(201,168,76,0.03));border:1px solid rgba(201,168,76,0.2);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+  <div>
+    <div style="font-size:.75rem;color:var(--gray-light);text-transform:uppercase;letter-spacing:.06em;">Tracking Number</div>
+    <div style="font-size:1.8rem;font-weight:800;color:var(--dark-yellow);">@Model.TrackingNumber</div>
+  </div>
+  <span class="badge @StatusClass(Model.Status)" style="font-size:1rem;padding:.6rem 1.2rem;">@Model.Status</span>
+</div>
+
+<div class="detail-grid">
+  <div class="card">
+    <div class="card-header"><h3><i class="fas fa-user" style="color:var(--dark-yellow);margin-right:.5rem;"></i> Parties</h3></div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:1rem;">
+      <div><div style="font-size:.75rem;color:var(--gray-light);text-transform:uppercase;">Sender</div><div style="font-weight:600;margin-top:.2rem;">@Model.SenderName</div></div>
+      <div><div style="font-size:.75rem;color:var(--gray-light);text-transform:uppercase;">Receiver</div><div style="font-weight:600;margin-top:.2rem;">@Model.ReceiverName</div><div style="font-size:.85rem;color:var(--gray-light);">@Model.ReceiverPhone</div><div style="font-size:.85rem;color:var(--gray-light);">@Model.ReceiverAddress, @Model.ReceiverCity</div></div>
+      <div><div style="font-size:.75rem;color:var(--gray-light);text-transform:uppercase;">Carrier</div><div style="font-weight:600;margin-top:.2rem;">@Model.CompanyName</div><div style="font-size:.85rem;color:var(--gray-light);">@Model.CompanyPhone</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3><i class="fas fa-info-circle" style="color:var(--dark-yellow);margin-right:.5rem;"></i> Shipment Info</h3></div>
+    <div class="card-body">
+      <div class="info-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="info-item"><div class="info-label">From</div><div class="info-value">@Model.OriginCity</div></div>
+        <div class="info-item"><div class="info-label">To</div><div class="info-value">@Model.DestinationCity</div></div>
+        <div class="info-item"><div class="info-label">Weight</div><div class="info-value">@Model.Weight kg</div></div>
+        <div class="info-item"><div class="info-label">Price</div><div class="info-value" style="color:var(--dark-yellow);">$@Model.Price.ToString("N2")</div></div>
+        <div class="info-item"><div class="info-label">Payment</div><div class="info-value"><span class="badge @(Model.PaymentStatus.ToString()=="Paid"?"badge-paid":"badge-unpaid")">@Model.PaymentStatus</span></div></div>
+        <div class="info-item"><div class="info-label">Created</div><div class="info-value">@Model.CreatedAt.ToString("MMM dd, yyyy")</div></div>
+        @if (Model.EstimatedDelivery.HasValue)
+        { <div class="info-item"><div class="info-label">Est. Delivery</div><div class="info-value" style="color:var(--dark-yellow);">@Model.EstimatedDelivery.Value.ToString("MMM dd, yyyy")</div></div> }
+        @if (Model.DeliveredAt.HasValue)
+        { <div class="info-item"><div class="info-label">Delivered</div><div class="info-value" style="color:var(--success);">@Model.DeliveredAt.Value.ToString("MMM dd, yyyy")</div></div> }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (Model.TrackingHistory.Any())
+{
+  <div class="card" style="margin-top:1.5rem;">
+    <div class="card-header"><h3><i class="fas fa-route" style="color:var(--dark-yellow);margin-right:.5rem;"></i> Tracking History</h3></div>
+    <div class="card-body">
+      <div class="timeline">
+        @foreach (var t in Model.TrackingHistory)
+        {
+          <div class="timeline-item">
+            <div class="timeline-dot @(t.Status==CargoTracing.Models.ShipmentStatus.Delivered?"delivered":t.Status==CargoTracing.Models.ShipmentStatus.Failed?"failed":"")"></div>
+            <div class="timeline-content">
+              <div class="timeline-status">@t.Status</div>
+              <div class="timeline-location"><i class="fas fa-map-marker-alt" style="color:var(--dark-yellow);margin-right:.3rem;"></i>@t.Location</div>
+              @if (!string.IsNullOrEmpty(t.Note)) { <div class="timeline-note">@t.Note</div> }
+              <div class="timeline-time"><i class="fas fa-clock" style="margin-right:.3rem;"></i>@t.Timestamp.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

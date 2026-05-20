@@ -1,0 +1,59 @@
+@model CargoTracing.ViewModels.RegisterViewModel
+@{ Layout = "~/Views/Shared/_PublicLayout.cshtml"; }
+
+<section class="auth-page">
+  <div class="auth-card" style="max-width:520px;">
+    <div class="auth-logo">
+      <div class="brand"><i class="fas fa-shipping-fast"></i> Cargo<span>Trace</span></div>
+    </div>
+    <h2>Create Account</h2>
+    <p class="subtitle">Join CargoTrace and start tracking shipments</p>
+
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+    <form method="post" asp-action="Register" asp-controller="Account">
+      @Html.AntiForgeryToken()
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="FullName" class="form-label"></label>
+          <input asp-for="FullName" class="form-control" placeholder="John Doe" id="fullName" />
+          <span asp-validation-for="FullName" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="Username" class="form-label"></label>
+          <input asp-for="Username" class="form-control" placeholder="johndoe" id="regUsername" />
+          <span asp-validation-for="Username" class="field-validation-error"></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" placeholder="john@example.com" id="regEmail" />
+        <span asp-validation-for="Email" class="field-validation-error"></span>
+      </div>
+      <div class="form-group">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" placeholder="+90 555 000 0000" id="regPhone" />
+        <span asp-validation-for="Phone" class="field-validation-error"></span>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="Password" class="form-label"></label>
+          <input asp-for="Password" class="form-control" placeholder="Min 8 characters" id="regPassword" />
+          <span asp-validation-for="Password" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="ConfirmPassword" class="form-label"></label>
+          <input asp-for="ConfirmPassword" class="form-control" placeholder="Repeat password" id="confirmPassword" />
+          <span asp-validation-for="ConfirmPassword" class="field-validation-error"></span>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="registerBtn">
+        <i class="fas fa-user-plus"></i> Create Account
+      </button>
+    </form>
+
+    <p style="text-align:center;margin-top:1.5rem;font-size:.9rem;color:var(--gray-light);">
+      Already have an account? <a asp-action="Login" asp-controller="Account" style="color:var(--dark-yellow);font-weight:600;">Sign In</a>
+    </p>
+  </div>
+</section>

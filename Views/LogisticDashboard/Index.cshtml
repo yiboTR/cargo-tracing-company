@@ -1,0 +1,53 @@
+@model CargoTracing.ViewModels.LogisticDashboardViewModel
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@section SidebarNav {
+  <div class="sidebar-section-title">Menu</div>
+  <a href="/LogisticDashboard/Index" class="sidebar-nav-item @(ViewBag.ActiveMenu=="dashboard"?"active":"")"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+  <a href="/LogisticDashboard/Shipments" class="sidebar-nav-item @(ViewBag.ActiveMenu=="shipments"?"active":"")"><i class="fas fa-box"></i><span>Shipments</span></a>
+  <a href="/LogisticDashboard/Routes" class="sidebar-nav-item @(ViewBag.ActiveMenu=="routes"?"active":"")"><i class="fas fa-route"></i><span>My Routes</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title"><span>@Model.CompanyName</span></h1>
+  <span style="font-size:.85rem;color:var(--gray-light);">@DateTime.Now.ToString("dddd, MMMM dd")</span>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-box"></i></div><div class="stat-info"><div class="value">@Model.TotalShipments</div><div class="label">Total Shipments</div></div></div>
+  <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-clock"></i></div><div class="stat-info"><div class="value">@Model.PendingShipments</div><div class="label">Pending</div></div></div>
+  <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-truck"></i></div><div class="stat-info"><div class="value">@Model.ActiveShipments</div><div class="label">Active</div></div></div>
+  <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-info"><div class="value">@Model.DeliveredShipments</div><div class="label">Delivered</div></div></div>
+  <div class="stat-card"><div class="stat-icon yellow"><i class="fas fa-dollar-sign"></i></div><div class="stat-info"><div class="value">$@Model.TotalRevenue.ToString("N0")</div><div class="label">Revenue</div></div></div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fas fa-history" style="color:var(--dark-yellow);margin-right:.5rem;"></i>Recent Shipments</h3>
+    <a href="/LogisticDashboard/Shipments" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Tracking #</th><th>Sender</th><th>Receiver</th><th>Route</th><th>Status</th><th>Price</th><th>Date</th><th></th></tr></thead>
+      <tbody>
+        @foreach (var s in Model.RecentShipments)
+        {
+          <tr>
+            <td style="color:var(--dark-yellow);font-weight:700;">@s.TrackingNumber</td>
+            <td>@s.SenderName</td>
+            <td>@s.ReceiverName</td>
+            <td style="font-size:.82rem;color:var(--gray-light);">@s.OriginCity → @s.DestinationCity</td>
+            <td>
+              @{ var sc = s.Status.ToString() switch { "Delivered"=>"badge-delivered","InTransit"=>"badge-transit","Pending"=>"badge-pending","Failed"=>"badge-failed",_=>"badge-transit" }; }
+              <span class="badge @sc">@s.Status</span>
+            </td>
+            <td style="color:var(--dark-yellow);font-weight:600;">$@s.Price.ToString("N2")</td>
+            <td style="font-size:.82rem;color:var(--gray-light);">@s.CreatedAt.ToString("MMM dd")</td>
+            <td><a href="/LogisticDashboard/ShipmentDetail/@s.Id" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i></a></td>
+          </tr>
+        }
+        @if (!Model.RecentShipments.Any()) { <tr><td colspan="8" style="text-align:center;color:var(--gray-light);padding:2rem;">No shipments yet.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+</div>

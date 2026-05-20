@@ -1,0 +1,66 @@
+@model CargoTracing.ViewModels.ShipmentEditViewModel
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@section SidebarNav {
+  <a href="/LogisticDashboard/Index" class="sidebar-nav-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+  <a href="/LogisticDashboard/Shipments" class="sidebar-nav-item active"><i class="fas fa-box"></i><span>Shipments</span></a>
+  <a href="/LogisticDashboard/Routes" class="sidebar-nav-item"><i class="fas fa-route"></i><span>My Routes</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title">Update <span>Shipment</span></h1>
+  <a href="/LogisticDashboard/ShipmentDetail/@Model.Id" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="card form-page">
+  <div class="card-header">
+    <h3><i class="fas fa-shipping-fast" style="color:var(--dark-yellow);margin-right:.5rem;"></i>@Model.TrackingNumber</h3>
+  </div>
+  <div class="card-body">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <form method="post" asp-action="UpdateShipment" asp-controller="LogisticDashboard">
+      @Html.AntiForgeryToken()
+      <input asp-for="Id" type="hidden" />
+      <input asp-for="TrackingNumber" type="hidden" />
+
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="Status" class="form-label"></label>
+          <select asp-for="Status" class="form-control" id="shipmentStatusUpdate" asp-items="Html.GetEnumSelectList<CargoTracing.Models.ShipmentStatus>()"></select>
+          <span asp-validation-for="Status" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="PaymentStatus" class="form-label"></label>
+          <select asp-for="PaymentStatus" class="form-control" id="paymentStatusUpdate" asp-items="Html.GetEnumSelectList<CargoTracing.Models.PaymentStatus>()"></select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="Price" class="form-label"></label>
+          <input asp-for="Price" class="form-control" type="number" step="0.01" id="shipmentPrice" />
+          <span asp-validation-for="Price" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="EstimatedDelivery" class="form-label"></label>
+          <input asp-for="EstimatedDelivery" class="form-control" type="date" id="estDelivery" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label asp-for="Location" class="form-label"></label>
+        <input asp-for="Location" class="form-control" placeholder="Current location of the shipment" id="shipmentLocation" />
+      </div>
+
+      <div class="form-group">
+        <label asp-for="Note" class="form-label"></label>
+        <textarea asp-for="Note" class="form-control" rows="3" placeholder="Optional update note..." id="updateNote"></textarea>
+      </div>
+
+      <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+        <button type="submit" class="btn btn-primary" id="saveUpdateBtn"><i class="fas fa-save"></i> Update Shipment</button>
+        <a href="/LogisticDashboard/ShipmentDetail/@Model.Id" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>

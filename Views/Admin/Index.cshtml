@@ -1,0 +1,86 @@
+@model CargoTracing.ViewModels.AdminDashboardViewModel
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@section SidebarNav {
+  <div class="sidebar-section-title">Main</div>
+  <a href="/Admin/Index" class="sidebar-nav-item @(ViewBag.ActiveMenu=="dashboard"?"active":"")"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+  <div class="sidebar-section-title">Management</div>
+  <a href="/Admin/Users" class="sidebar-nav-item @(ViewBag.ActiveMenu=="users"?"active":"")"><i class="fas fa-users"></i><span>Users</span></a>
+  <a href="/Admin/Companies" class="sidebar-nav-item @(ViewBag.ActiveMenu=="companies"?"active":"")"><i class="fas fa-building"></i><span>Companies</span></a>
+  <a href="/Admin/Shipments" class="sidebar-nav-item @(ViewBag.ActiveMenu=="shipments"?"active":"")"><i class="fas fa-box"></i><span>Shipments</span></a>
+  <a href="/Admin/Routes" class="sidebar-nav-item @(ViewBag.ActiveMenu=="routes"?"active":"")"><i class="fas fa-route"></i><span>Routes</span></a>
+  <div class="sidebar-section-title">Analytics</div>
+  <a href="/Admin/Reports" class="sidebar-nav-item @(ViewBag.ActiveMenu=="reports"?"active":"")"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title">Admin <span>Dashboard</span></h1>
+  <span style="font-size:.85rem;color:var(--gray-light);">@DateTime.Now.ToString("dddd, MMMM dd yyyy")</span>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon yellow"><i class="fas fa-users"></i></div>
+    <div class="stat-info"><div class="value">@Model.TotalUsers</div><div class="label">Total Users</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fas fa-box"></i></div>
+    <div class="stat-info"><div class="value">@Model.TotalShipments</div><div class="label">Total Shipments</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+    <div class="stat-info"><div class="value">@Model.DeliveredShipments</div><div class="label">Delivered</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange"><i class="fas fa-truck"></i></div>
+    <div class="stat-info"><div class="value">@Model.InTransitShipments</div><div class="label">In Transit</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="fas fa-clock"></i></div>
+    <div class="stat-info"><div class="value">@Model.PendingShipments</div><div class="label">Pending</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon yellow"><i class="fas fa-dollar-sign"></i></div>
+    <div class="stat-info"><div class="value">$@Model.TotalRevenue.ToString("N0")</div><div class="label">Total Revenue</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fas fa-history" style="color:var(--dark-yellow);margin-right:.5rem;"></i>Recent Shipments</h3>
+    <a href="/Admin/Shipments" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Tracking #</th><th>Sender</th><th>Receiver</th><th>Route</th><th>Company</th><th>Status</th><th>Price</th><th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var s in Model.RecentShipments)
+        {
+          <tr>
+            <td><a href="/Admin/Shipments" style="color:var(--dark-yellow);font-weight:600;">@s.TrackingNumber</a></td>
+            <td>@s.SenderName</td>
+            <td>@s.ReceiverName</td>
+            <td><i class="fas fa-long-arrow-alt-right" style="color:var(--gray);margin:0 .3rem;"></i>@s.OriginCity → @s.DestinationCity</td>
+            <td>@s.CompanyName</td>
+            <td>
+              @{
+                var cls = s.Status.ToString() switch { "Delivered" => "badge-delivered", "InTransit" => "badge-transit", "Pending" => "badge-pending", "Failed" => "badge-failed", _ => "badge-transit" };
+              }
+              <span class="badge @cls">@s.Status</span>
+            </td>
+            <td style="color:var(--dark-yellow);font-weight:600;">$@s.Price.ToString("N2")</td>
+            <td style="color:var(--gray-light);font-size:.82rem;">@s.CreatedAt.ToString("MMM dd")</td>
+          </tr>
+        }
+        @if (!Model.RecentShipments.Any())
+        {
+          <tr><td colspan="8" style="text-align:center;color:var(--gray-light);padding:2rem;">No shipments yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

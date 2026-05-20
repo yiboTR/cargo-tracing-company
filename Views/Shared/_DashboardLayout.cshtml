@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <meta name="description" content="CargoTrace Admin Panel" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="brand">
+                <i class="fas fa-shipping-fast"></i>
+                <span>Cargo<strong>Trace</strong></span>
+            </a>
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="avatar">@(Context.Session.GetString("FullName")?[0].ToString().ToUpper() ?? "U")</div>
+            <div class="user-info">
+                <div class="user-name">@Context.Session.GetString("FullName")</div>
+                <div class="user-role">
+                    @{
+                        var role = Context.Session.GetString("Role");
+                        var roleLabel = role switch {
+                            "Admin" => "Administrator",
+                            "LogisticCompany" => "Logistic Manager",
+                            _ => "User"
+                        };
+                        var roleIcon = role switch {
+                            "Admin" => "fa-shield-alt",
+                            "LogisticCompany" => "fa-truck",
+                            _ => "fa-user"
+                        };
+                    }
+                    <i class="fas @roleIcon"></i> @roleLabel
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            @await RenderSectionAsync("SidebarNav", required: false)
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="/Account/Profile" class="sidebar-nav-item">
+                <i class="fas fa-user-cog"></i> <span>Profile</span>
+            </a>
+            <form method="post" action="/Account/Logout">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="sidebar-nav-item logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper" id="main-wrapper">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="topbar-menu-btn" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="topbar-title">@ViewData["Title"]</div>
+            <div class="topbar-actions">
+                <a href="/Home/Track" class="topbar-action-btn" title="Track Shipment">
+                    <i class="fas fa-search-location"></i>
+                </a>
+                <a href="/Account/Profile" class="topbar-action-btn" title="Profile">
+                    <i class="fas fa-user-circle"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Notifications -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="toast-container">
+                <div class="toast toast-success show">
+                    <i class="fas fa-check-circle"></i> @TempData["Success"]
+                    <button class="toast-close" onclick="this.parentElement.parentElement.style.display='none'">×</button>
+                </div>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="toast-container">
+                <div class="toast toast-error show">
+                    <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+                    <button class="toast-close" onclick="this.parentElement.parentElement.style.display='none'">×</button>
+                </div>
+            </div>
+        }
+
+        <main class="content-area">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,64 @@
+@model CargoTracing.ViewModels.RouteCreateViewModel
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@section SidebarNav {
+  <a href="/Admin/Index" class="sidebar-nav-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+  <a href="/Admin/Users" class="sidebar-nav-item"><i class="fas fa-users"></i><span>Users</span></a>
+  <a href="/Admin/Companies" class="sidebar-nav-item"><i class="fas fa-building"></i><span>Companies</span></a>
+  <a href="/Admin/Shipments" class="sidebar-nav-item"><i class="fas fa-box"></i><span>Shipments</span></a>
+  <a href="/Admin/Routes" class="sidebar-nav-item active"><i class="fas fa-route"></i><span>Routes</span></a>
+  <a href="/Admin/Reports" class="sidebar-nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title">Create <span>Route</span></h1>
+  <a href="/Admin/Routes" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="card form-page">
+  <div class="card-body">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <form method="post" asp-action="CreateRoute" asp-controller="Admin">
+      @Html.AntiForgeryToken()
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="OriginCity" class="form-label"></label>
+          <input asp-for="OriginCity" class="form-control" id="routeOrigin" />
+          <span asp-validation-for="OriginCity" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="DestinationCity" class="form-label"></label>
+          <input asp-for="DestinationCity" class="form-control" id="routeDest" />
+          <span asp-validation-for="DestinationCity" class="field-validation-error"></span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label asp-for="BasePrice" class="form-label"></label>
+          <input asp-for="BasePrice" class="form-control" id="routePrice" type="number" step="0.01" />
+          <span asp-validation-for="BasePrice" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="EstimatedDays" class="form-label"></label>
+          <input asp-for="EstimatedDays" class="form-control" id="routeDays" type="number" />
+          <span asp-validation-for="EstimatedDays" class="field-validation-error"></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label asp-for="LogisticCompanyId" class="form-label"></label>
+        <select asp-for="LogisticCompanyId" class="form-control" id="routeCompany">
+          @foreach (var c in Model.AvailableCompanies)
+          { <option value="@c.Id">@c.CompanyName</option> }
+        </select>
+      </div>
+      <div class="form-group" style="display:flex;align-items:center;gap:.5rem;">
+        <input asp-for="IsActive" type="checkbox" style="width:16px;height:16px;accent-color:var(--dark-yellow);" id="routeActive" />
+        <label asp-for="IsActive" style="cursor:pointer;">Active</label>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+        <button type="submit" class="btn btn-primary" id="saveRouteBtn"><i class="fas fa-save"></i> Create Route</button>
+        <a href="/Admin/Routes" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>

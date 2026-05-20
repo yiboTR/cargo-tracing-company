@@ -1,0 +1,44 @@
+@model CargoTracing.ViewModels.DeleteAccountViewModel
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@section SidebarNav {
+  <a href="javascript:history.back()" class="sidebar-nav-item"><i class="fas fa-arrow-left"></i><span>Back</span></a>
+  <a href="/Account/Profile" class="sidebar-nav-item"><i class="fas fa-user-cog"></i><span>Profile</span></a>
+  <a href="/Account/ChangePassword" class="sidebar-nav-item"><i class="fas fa-lock"></i><span>Change Password</span></a>
+  <a href="/Account/DeleteAccount" class="sidebar-nav-item active" style="color:var(--danger);"><i class="fas fa-user-times"></i><span>Delete Account</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title" style="color:var(--danger);">Delete <span style="color:var(--danger);">Account</span></h1>
+</div>
+
+<div class="card form-page" style="border-color:rgba(229,57,53,0.2);">
+  <div class="card-header" style="border-color:rgba(229,57,53,0.15);background:rgba(229,57,53,0.04);">
+    <h3 style="color:var(--danger);"><i class="fas fa-exclamation-triangle" style="margin-right:.5rem;"></i> Permanent Account Deletion</h3>
+  </div>
+  <div class="card-body">
+    <div style="background:rgba(229,57,53,0.08);border:1px solid rgba(229,57,53,0.2);border-radius:10px;padding:1.25rem;margin-bottom:1.5rem;">
+      <p style="color:var(--dirty-white);margin-bottom:.5rem;font-weight:600;">⚠️ This action cannot be undone.</p>
+      <p style="color:var(--gray-light);font-size:.9rem;line-height:1.6;">
+        Deleting your account will permanently remove your personal information. Your existing shipment records may be retained for business purposes.
+      </p>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+    <form method="post" asp-action="DeleteAccount" asp-controller="Account">
+      @Html.AntiForgeryToken()
+      <div class="form-group">
+        <label asp-for="Password" class="form-label">Confirm with your password</label>
+        <input asp-for="Password" class="form-control" id="deleteConfirmPassword" style="border-color:rgba(229,57,53,0.3);" />
+        <span asp-validation-for="Password" class="field-validation-error"></span>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+        <button type="submit" class="btn btn-danger" id="confirmDeleteBtn" onclick="return confirm('Are you absolutely sure you want to delete your account? This cannot be undone.')">
+          <i class="fas fa-trash-alt"></i> Yes, Delete My Account
+        </button>
+        <a href="/Account/Profile" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>

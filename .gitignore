@@ -1,0 +1,43 @@
+# .NET
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+.vs/
+bin/
+obj/
+
+# SQLite database file (generated at runtime)
+*.db
+*.db-shm
+*.db-wal
+
+# Environment files (contains secrets)
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Build output
+publish/
+out/
+
+# Node (if any frontend tooling)
+node_modules/
+npm-debug.log*
+
+# Rider/JetBrains
+.idea/
+
+# VS Code
+.vscode/
+!.vscode/extensions.json

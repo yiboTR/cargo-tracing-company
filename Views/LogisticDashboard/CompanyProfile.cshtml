@@ -1,0 +1,96 @@
+@model CargoTracing.ViewModels.CompanyProfileViewModel
+@{ Layout = "~/Views/Shared/_DashboardLayout.cshtml"; }
+
+@section SidebarNav {
+  <div class="sidebar-section-title">Menu</div>
+  <a href="/LogisticDashboard/Index" class="sidebar-nav-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+  <a href="/LogisticDashboard/Shipments" class="sidebar-nav-item"><i class="fas fa-box"></i><span>Shipments</span></a>
+  <a href="/LogisticDashboard/Routes" class="sidebar-nav-item"><i class="fas fa-route"></i><span>My Routes</span></a>
+  <a href="/LogisticDashboard/CompanyProfile" class="sidebar-nav-item active"><i class="fas fa-building"></i><span>Company Profile</span></a>
+}
+
+<div class="page-header">
+  <h1 class="page-title">Company <span>Profile</span></h1>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;align-items:start;">
+
+  <!-- Edit Form -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fas fa-building" style="color:var(--dark-yellow);margin-right:.5rem;"></i> Company Information</h3>
+    </div>
+    <div class="card-body">
+      <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+      <form method="post" asp-action="CompanyProfile" asp-controller="LogisticDashboard">
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+
+        <div class="form-group">
+          <label asp-for="CompanyName" class="form-label"></label>
+          <input asp-for="CompanyName" class="form-control" id="cpCompanyName" />
+          <span asp-validation-for="CompanyName" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="TaxNumber" class="form-label"></label>
+          <input asp-for="TaxNumber" class="form-control" id="cpTaxNumber" />
+          <span asp-validation-for="TaxNumber" class="field-validation-error"></span>
+        </div>
+        <div class="form-group">
+          <label asp-for="Address" class="form-label"></label>
+          <input asp-for="Address" class="form-control" id="cpAddress" />
+          <span asp-validation-for="Address" class="field-validation-error"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label asp-for="City" class="form-label"></label>
+            <input asp-for="City" class="form-control" id="cpCity" />
+            <span asp-validation-for="City" class="field-validation-error"></span>
+          </div>
+          <div class="form-group">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" id="cpPhone" />
+            <span asp-validation-for="Phone" class="field-validation-error"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label asp-for="Email" class="form-label"></label>
+          <input asp-for="Email" class="form-control" id="cpEmail" />
+          <span asp-validation-for="Email" class="field-validation-error"></span>
+        </div>
+        <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+          <button type="submit" class="btn btn-primary" id="saveCompanyProfileBtn"><i class="fas fa-save"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Stats Panel -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+    <div class="card">
+      <div class="card-body" style="text-align:center;padding:2rem;">
+        <div style="width:64px;height:64px;background:rgba(201,168,76,0.15);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:var(--dark-yellow);margin:0 auto 1rem;">
+          <i class="fas fa-building"></i>
+        </div>
+        <div style="font-size:1.1rem;font-weight:700;">@Model.CompanyName</div>
+        <div style="font-size:.85rem;color:var(--gray-light);margin-top:.25rem;">@Model.City</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="fas fa-box"></i></div>
+      <div class="stat-info"><div class="value">@Model.TotalShipments</div><div class="label">Total Shipments</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon yellow"><i class="fas fa-users"></i></div>
+      <div class="stat-info"><div class="value">@Model.TotalEmployees</div><div class="label">Employees</div></div>
+    </div>
+    <div class="card">
+      <div class="card-body" style="font-size:.85rem;color:var(--gray-light);">
+        <div style="margin-bottom:.5rem;"><i class="fas fa-calendar-alt" style="color:var(--dark-yellow);margin-right:.4rem;"></i> Member since @Model.CreatedAt.ToString("MMMM yyyy")</div>
+        <div><i class="fas fa-envelope" style="color:var(--dark-yellow);margin-right:.4rem;"></i> @Model.Email</div>
+      </div>
+    </div>
+    <a href="/Account/Profile" class="btn btn-secondary btn-full"><i class="fas fa-user-cog"></i> Personal Profile</a>
+    <a href="/Account/DeleteAccount" class="btn btn-danger btn-full" id="deleteAccountFromCompany"><i class="fas fa-user-times"></i> Delete My Account</a>
+  </div>
+</div>

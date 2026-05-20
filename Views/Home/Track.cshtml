@@ -1,0 +1,90 @@
+@model CargoTracing.ViewModels.TrackShipmentViewModel
+@{ Layout = "~/Views/Shared/_PublicLayout.cshtml"; }
+
+@functions {
+  string StatusClass(CargoTracing.Models.ShipmentStatus s) => s switch {
+    CargoTracing.Models.ShipmentStatus.Delivered => "badge-delivered",
+    CargoTracing.Models.ShipmentStatus.InTransit => "badge-transit",
+    CargoTracing.Models.ShipmentStatus.Pending => "badge-pending",
+    CargoTracing.Models.ShipmentStatus.Failed => "badge-failed",
+    _ => "badge-transit"
+  };
+}
+
+<div class="track-page">
+  <div class="track-hero">
+    <h1>Track Your <span>Shipment</span></h1>
+    <p>Enter your tracking number to get real-time delivery updates</p>
+  </div>
+
+  <div class="track-form-box">
+    <form method="get" asp-action="Track" asp-controller="Home">
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-barcode" style="color:var(--dark-yellow);margin-right:.4rem;"></i> Tracking Number</label>
+        <div class="track-input-row">
+          <input type="text" name="trackingNumber" value="@Model.TrackingNumber" class="form-control" placeholder="Enter tracking number e.g. CT12345678" id="trackInput" />
+          <button type="submit" class="btn btn-primary" id="trackSubmitBtn"><i class="fas fa-search"></i> Track</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  @if (Model.Searched)
+  {
+    @if (Model.Result == null)
+    {
+      <div style="text-align:center;padding:3rem;background:var(--black-2);border:1px solid rgba(255,255,255,0.06);border-radius:14px;">
+        <i class="fas fa-search" style="font-size:3rem;color:var(--gray);margin-bottom:1rem;"></i>
+        <h3 style="margin-bottom:.5rem;">No Shipment Found</h3>
+        <p style="color:var(--gray-light);">No shipment found with tracking number <strong style="color:var(--dark-yellow);">@Model.TrackingNumber</strong>. Please check and try again.</p>
+      </div>
+    }
+    else
+    {
+      var r = Model.Result;
+      <div class="track-result">
+        <div class="track-result-header">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+            <div>
+              <div style="font-size:.75rem;color:var(--gray-light);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem;">Tracking Number</div>
+              <div class="tracking-number-display">@r.TrackingNumber</div>
+            </div>
+            <span class="badge @StatusClass(r.Status)" style="font-size:.9rem;padding:.5rem 1rem;">@r.Status.ToString().Replace("OutForDelivery","Out For Delivery")</span>
+          </div>
+        </div>
+        <div class="track-result-body">
+          <div class="info-grid" style="margin-bottom:1.5rem;">
+            <div class="info-item"><div class="info-label">From</div><div class="info-value">@r.OriginCity</div></div>
+            <div class="info-item"><div class="info-label">To</div><div class="info-value">@r.DestinationCity</div></div>
+            <div class="info-item"><div class="info-label">Receiver</div><div class="info-value">@r.ReceiverName</div></div>
+            <div class="info-item"><div class="info-label">Carrier</div><div class="info-value">@r.CompanyName</div></div>
+            <div class="info-item"><div class="info-label">Created</div><div class="info-value">@r.CreatedAt.ToString("MMM dd, yyyy")</div></div>
+            @if (r.EstimatedDelivery.HasValue)
+            {
+              <div class="info-item"><div class="info-label">Est. Delivery</div><div class="info-value" style="color:var(--dark-yellow);">@r.EstimatedDelivery.Value.ToString("MMM dd, yyyy")</div></div>
+            }
+          </div>
+
+          @if (r.TrackingHistory.Any())
+          {
+            <h4 style="margin-bottom:1rem;font-size:.95rem;">Tracking History</h4>
+            <div class="timeline">
+              @foreach (var t in r.TrackingHistory)
+              {
+                <div class="timeline-item">
+                  <div class="timeline-dot @(t.Status == CargoTracing.Models.ShipmentStatus.Delivered ? "delivered" : t.Status == CargoTracing.Models.ShipmentStatus.Failed ? "failed" : "")"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-status">@t.Status.ToString().Replace("OutForDelivery","Out For Delivery")</div>
+                    <div class="timeline-location"><i class="fas fa-map-marker-alt" style="color:var(--dark-yellow);margin-right:.4rem;"></i>@t.Location</div>
+                    @if (!string.IsNullOrEmpty(t.Note)) { <div class="timeline-note">@t.Note</div> }
+                    <div class="timeline-time"><i class="fas fa-clock" style="margin-right:.3rem;"></i>@t.Timestamp.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,51 @@
+@model CargoTracing.ViewModels.LoginViewModel
+@{ Layout = "~/Views/Shared/_PublicLayout.cshtml"; }
+
+<section class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="brand"><i class="fas fa-shipping-fast"></i> Cargo<span>Trace</span></div>
+    </div>
+    <h2>Welcome Back</h2>
+    <p class="subtitle">Sign in to your account to continue</p>
+
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+    <form method="post" asp-action="Login" asp-controller="Account">
+      @Html.AntiForgeryToken()
+      <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+      <div class="form-group">
+        <label asp-for="Username" class="form-label"></label>
+        <input asp-for="Username" class="form-control" placeholder="Enter your username" id="username" />
+        <span asp-validation-for="Username" class="field-validation-error"></span>
+      </div>
+
+      <div class="form-group">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" placeholder="Enter your password" id="password" />
+        <span asp-validation-for="Password" class="field-validation-error"></span>
+      </div>
+
+      <div class="form-group" style="display:flex;align-items:center;gap:.5rem;">
+        <input asp-for="RememberMe" type="checkbox" id="rememberMe" style="width:16px;height:16px;accent-color:var(--dark-yellow);" />
+        <label asp-for="RememberMe" style="font-size:.9rem;color:var(--gray-light);cursor:pointer;">Remember me</label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+    </form>
+
+    <p style="text-align:center;margin-top:1.5rem;font-size:.9rem;color:var(--gray-light);">
+      Don't have an account? <a asp-action="Register" asp-controller="Account" style="color:var(--dark-yellow);font-weight:600;">Register</a>
+    </p>
+
+    <div style="margin-top:1.5rem;padding:1rem;background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.15);border-radius:8px;font-size:.8rem;color:var(--gray-light);">
+      <strong style="color:var(--dark-yellow);">Demo Accounts:</strong><br/>
+      Admin: admin / Admin@123<br/>
+      User: johndoe / User@123<br/>
+      Logistic: swiftmanager / Logistic@123
+    </div>
+  </div>
+</section>

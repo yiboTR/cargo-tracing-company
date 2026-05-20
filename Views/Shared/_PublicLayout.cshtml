@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <meta name="description" content="CargoTrace - Professional cargo tracking system for businesses and individuals." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="public-layout">
+
+    <!-- Navigation -->
+    <nav class="navbar-public">
+        <div class="container-fluid navbar-inner">
+            <a class="brand" href="/">
+                <i class="fas fa-shipping-fast"></i>
+                Cargo<span>Trace</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="/" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">Home</a></li>
+                <li><a href="/Home/Track" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Track" ? "active" : "")"><i class="fas fa-search-location"></i> Track</a></li>
+                @if (Context.Session.GetString("UserId") != null)
+                {
+                    <li>
+                        <a href="/Account/Profile" class="nav-link">
+                            <i class="fas fa-user-circle"></i> @Context.Session.GetString("FullName")
+                        </a>
+                    </li>
+                    <li>
+                        <form method="post" action="/Account/Logout" style="display:inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-nav-logout">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                }
+                else
+                {
+                    <li><a href="/Account/Login" class="btn-nav-login">Login</a></li>
+                    <li><a href="/Account/Register" class="btn-nav-register">Register</a></li>
+                }
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Toast Notifications -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="toast-container">
+            <div class="toast toast-success show">
+                <i class="fas fa-check-circle"></i> @TempData["Success"]
+                <button class="toast-close" onclick="this.parentElement.parentElement.style.display='none'">×</button>
+            </div>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="toast-container">
+            <div class="toast toast-error show">
+                <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+                <button class="toast-close" onclick="this.parentElement.parentElement.style.display='none'">×</button>
+            </div>
+        </div>
+    }
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="footer-public">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="brand">
+                        <i class="fas fa-shipping-fast"></i>
+                        Cargo<span>Trace</span>
+                    </div>
+                    <p>Professional cargo tracking & logistics management platform.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="/Home/Track">Track Shipment</a></li>
+                        <li><a href="/Account/Login">Login</a></li>
+                        <li><a href="/Account/Register">Register</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h4>Contact</h4>
+                    <p><i class="fas fa-envelope"></i> support@cargotrace.com</p>
+                    <p><i class="fas fa-phone"></i> +90 212 555 0000</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; @DateTime.Now.Year CargoTrace. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
